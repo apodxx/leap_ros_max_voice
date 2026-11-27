@@ -9,6 +9,9 @@
       <button v-else class="btn btn-disconnect mapping-btn" :disabled="isLoading" @click="stopMapping">
         {{ isLoading ? '正在停止...' : '停止建图' }}
       </button>
+      <button v-if="isMapping" class="btn mapping-btn btn-reset-map" :disabled="isLoading" @click="resetMap">
+        {{ isLoading ? '处理中...' : '重置地图（清空重来）' }}
+      </button>
       <div class="mapping-status" role="status" aria-live="polite">
         <span v-if="isMapping" class="mapping-active">● {{ activeLabel }} 建图进程运行中</span>
         <span v-else>○ 建图节点未运行</span>
@@ -52,7 +55,7 @@
 import { computed, ref, watch, onMounted, onUnmounted } from 'vue'
 
 const props = defineProps({ connected: Boolean })
-const emit = defineEmits(['mappingStarted', 'update:isMapping', 'dialogOpened'])
+const emit = defineEmits(['mappingStarted', 'update:isMapping', 'dialogOpened', 'mapReset'])
 const isMapping = ref(false)
 const isLoading = ref(false)
 const activeLabel = ref('')
@@ -131,6 +134,23 @@ async function startMapping() {
     emit('mappingStarted')
   } catch (err) { dialogError.value = err.message || '无法连接到本地控制服务' }
   finally { isLoading.value = false }
+}
+
+async function resetMap() {
+  if (isLoading.value) return
+  isLoading.value = true
+  try {
+    // 先停掉当前建图，再重新启动 —— slam_toolbox 重启后地图从空开始
+    await fetch(`${API_BASE}/stop_task/mapping`, { method: 'POST' })
+    await new Promise((r) => setTimeout(r, 2500))
+    await fetch(`${API_BASE}/run_task/mapping`, { method: 'POST' })
+    emit('mapReset')
+    await checkStatus()
+  } catch (err) {
+    console.error('重置地图失败:', err)
+  } finally {
+    isLoading.value = false
+  }
 }
 
 async function stopMapping() {

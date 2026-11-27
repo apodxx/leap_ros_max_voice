@@ -93,6 +93,7 @@
           :connected="isConnected" 
           v-model:isMapping="mappingActive"
           @mappingStarted="onMappingStarted"
+          @mapReset="onMapReset"
           @dialogOpened="stopKeyboardControl"
         />
 
@@ -329,6 +330,15 @@ const statusText = computed(() => {
 function handleConnect(url = DEFAULT_WS_URL) {
   if (connectionState.value === 'connected' || connectionState.value === 'connecting') return
   foxglove.connect(url)
+}
+
+// 重置地图：清空前端缓存的地图/扫描/路径，并复位视图
+function onMapReset() {
+  mapData.value = null
+  costmapData.value = null
+  scanData.value = null
+  planData.value = null
+  slamMapRef.value?.resetView()
 }
 
 function onMappingStarted() {

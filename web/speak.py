@@ -10,8 +10,9 @@ import os
 import subprocess
 import sys
 
-CACHE_DIR = '/root/.cache/tts'
+CACHE_DIR = '/home/nvidia/.cache/tts'
 DEFAULT_VOICE = 'zh-CN-XiaoxiaoNeural'
+DEFAULT_RATE = '+25%'      # 语速：比默认快 25%
 MP3_PLAYER = 'mpg123'
 
 
@@ -25,7 +26,7 @@ def synth_edge(text, voice, path):
     import edge_tts
 
     async def run():
-        comm = edge_tts.Communicate(text, voice)
+        comm = edge_tts.Communicate(text, voice, rate=DEFAULT_RATE)
         await asyncio.wait_for(comm.save(path), timeout=12)
 
     asyncio.run(run())

@@ -18,10 +18,10 @@ const __dirname = path.dirname(__filename);
 
 // Load the installed source workspaces directly; no extra workspace-root script.
 const ROS_SETUP_COMMAND = [
-    '/opt/ros/jazzy/setup.bash',
-    '/root/chuyun_ws/install/local_setup.bash',
-    '/root/ros2_ws/install/local_setup.bash',
-    '/root/micro_ros_ws/install/local_setup.bash'
+    '/opt/ros/humble/setup.bash',
+    '/home/nvidia/chuyun_ws/install/local_setup.bash',
+    '/home/nvidia/ros2_ws/install/local_setup.bash',
+    '/home/nvidia/micro_ros_ws/install/local_setup.bash'
 ].map(file => 'source ' + shellQuote(file)).join(' && ');
 
 const app = express();
@@ -451,8 +451,8 @@ process.on('SIGTERM', () => {
 app.post('/api/auto_localize', (req, res) => {
   const reqPath = typeof req.body?.map === 'string' ? req.body.map : '';
   const mapName = (path.basename(reqPath || 'home').replace(/\.ya?ml$/i, '') || 'home');
-  const child = spawn('python3', ['-u', '/root/ros2_web/auto_localize.py', mapName], {
-    cwd: '/root/ros2_web',
+  const child = spawn('python3', ['-u', '/home/nvidia/ros2_web/auto_localize.py', mapName], {
+    cwd: '/home/nvidia/ros2_web',
   });
   let out = '';
   let err = '';
@@ -477,11 +477,11 @@ app.post('/api/speak', (req, res) => {
   const text = typeof req.body?.text === 'string' ? req.body.text.trim() : '';
   if (!text) return res.status(400).json({ success: false, error: 'text 不能为空' });
   const voice = typeof req.body?.voice === 'string' ? req.body.voice : '';
-  const argv = ['-u', '/root/ros2_web/speak.py'];
+  const argv = ['-u', '/home/nvidia/ros2_web/speak.py'];
   if (voice) argv.push('--voice', voice);
   argv.push(text.slice(0, 200));
   try {
-    const child = spawn('python3', argv, { cwd: '/root/ros2_web', detached: true, stdio: 'ignore' });
+    const child = spawn('python3', argv, { cwd: '/home/nvidia/ros2_web', detached: true, stdio: 'ignore' });
     child.unref();
     res.json({ success: true, text });
   } catch (err) {

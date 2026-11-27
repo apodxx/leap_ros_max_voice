@@ -1140,3 +1140,60 @@ input:checked+.slider:before {
   opacity: 0.7;
 }
 
+
+
+/* 重置地图按钮 */
+.btn-reset-map {
+  margin-top: 8px;
+  background: #fff7ed;
+  border: 1px solid #fdba74;
+  color: #c2410c;
+}
+.btn-reset-map:hover:not(:disabled) {
+  background: #ffedd5;
+}
+
+/* 一键档位：建图 / 巡航（竖排整行按钮） */
+.speed-presets {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 10px 0 8px;
+}
+.speed-presets-label {
+  font-size: 12px;
+  color: #6b7280;
+  margin-bottom: 2px;
+}
+.preset-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 8px 12px;
+  font-size: 13px;
+  line-height: 1.2;
+  white-space: nowrap;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  background: #f8fafc;
+  color: #334155;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
+}
+.preset-btn b {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.preset-btn:hover {
+  background: #f1f5f9;
+}
+.preset-btn.active {
+  border-color: #2563eb;
+  background: #eff6ff;
+  color: #1d4ed8;
+  box-shadow: inset 0 0 0 1px #2563eb;
+}
+.preset-btn.active:hover {
+  background: #e0edff;
+}

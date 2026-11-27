@@ -42,6 +42,25 @@
             <span>rad/s</span>
           </span>
         </label>
+        <div class="speed-presets">
+          <span class="speed-presets-label">一键切换</span>
+          <button
+            type="button"
+            class="preset-btn"
+            :class="{ active: isPreset('mapping') }"
+            @click="applyPreset('mapping')"
+          >
+            建图档 <b>{{ PRESETS.mapping.linear }}</b> / <b>{{ PRESETS.mapping.angular }}</b>
+          </button>
+          <button
+            type="button"
+            class="preset-btn"
+            :class="{ active: isPreset('cruise') }"
+            @click="applyPreset('cruise')"
+          >
+            巡航档 <b>{{ PRESETS.cruise.linear }}</b> / <b>{{ PRESETS.cruise.angular }}</b>
+          </button>
+        </div>
         <button type="submit" class="speed-settings-apply">应用</button>
       </form>
 
@@ -87,6 +106,25 @@ const props = defineProps({
 })
 
 const emit = defineEmits(['speed-settings-change'])
+
+// 一键档位：建图要慢（保证扫描匹配跟得上），巡航可以快
+const PRESETS = {
+  mapping: { linear: 0.51, angular: 0.61 },  // 建图档
+  cruise:  { linear: 2.51, angular: 2.61 }    // 巡航档
+}
+
+function isPreset(kind) {
+  const p = PRESETS[kind]
+  return Math.abs(Number(props.maxLinearSpeed) - p.linear) < 0.01 &&
+         Math.abs(Number(props.maxAngularSpeed) - p.angular) < 0.01
+}
+
+function applyPreset(kind) {
+  const p = PRESETS[kind]
+  linearSpeedDraft.value = p.linear
+  angularSpeedDraft.value = p.angular
+  emit('speed-settings-change', { linear: p.linear, angular: p.angular })
+}
 const showSettings = ref(false)
 const linearSpeedDraft = ref(props.maxLinearSpeed)
 const angularSpeedDraft = ref(props.maxAngularSpeed)

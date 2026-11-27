@@ -11,7 +11,7 @@
           "foxglove_bridge",
           "--ros-args",
           "--params-file",
-          "/root/ros2_web/foxglove_bridge.params.yaml"
+          "/home/nvidia/ros2_web/foxglove_bridge.params.yaml"
         ],
         "delay": 0
       }
@@ -40,9 +40,9 @@
       "-f"
     ],
     "description": "保存地图（-f 后追加地图名和路径）",
-    "save_dir": "/root/chuyun_ws/src/chuyun_navigation2/maps"
+    "save_dir": "/home/nvidia/chuyun_ws/src/chuyun_navigation2/maps"
   },
-  "maps_dir": "/root/chuyun_ws/src/chuyun_navigation2/maps",
+  "maps_dir": "/home/nvidia/chuyun_ws/src/chuyun_navigation2/maps",
   "camera": {
     "stream_url": "/stream",
     "stream_port": 8080,
@@ -120,8 +120,8 @@
         "nav2_rk3566.launch.py"
       ],
       "params_files": {
-        "diff": "/root/chuyun_ws/install/chuyun_navigation2/share/chuyun_navigation2/config/nav2_rk3566_diff.yaml",
-        "omni": "/root/chuyun_ws/install/chuyun_navigation2/share/chuyun_navigation2/config/nav2_rk3566_omni.yaml"
+        "diff": "/home/nvidia/chuyun_ws/install/chuyun_navigation2/share/chuyun_navigation2/config/nav2_rk3566_diff.yaml",
+        "omni": "/home/nvidia/chuyun_ws/install/chuyun_navigation2/share/chuyun_navigation2/config/nav2_rk3566_omni.yaml"
       }
     },
     "lite": {
@@ -131,11 +131,13 @@
       "args": [
         "launch",
         "chuyun_navigation2",
-        "lite_navigation.launch.py"
+        "lite_navigation.launch.py",
+        "laser_frame:=base_laser",
+        "publish_laser_tf:=false"
       ],
       "params_files": {
-        "diff": "/root/chuyun_ws/install/chuyun_navigation2/share/chuyun_navigation2/config/lite_navigation_diff.yaml",
-        "omni": "/root/chuyun_ws/install/chuyun_navigation2/share/chuyun_navigation2/config/lite_navigation_omni.yaml"
+        "diff": "/home/nvidia/chuyun_ws/install/chuyun_navigation2/share/chuyun_navigation2/config/lite_navigation_diff.yaml",
+        "omni": "/home/nvidia/chuyun_ws/install/chuyun_navigation2/share/chuyun_navigation2/config/lite_navigation_omni.yaml"
       }
     }
   }

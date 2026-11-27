@@ -13,14 +13,14 @@ lite_navigation:
     localization_frequency: 4.0
     scan_timeout: 0.8
     tf_lookup_timeout: 0.05
-    max_vx: 0.95
-    max_vy: 0.60
-    max_reverse_speed: 0.60
-    max_wz: 1.20
-    max_xy_speed: 0.95
-    max_ax: 1.20
-    max_ay: 1.00
-    max_aw: 2.00
+    max_vx: 1.10
+    max_vy: 0.70
+    max_reverse_speed: 0.70
+    max_wz: 1.30
+    max_xy_speed: 1.10
+    max_ax: 1.60
+    max_ay: 1.30
+    max_aw: 2.50
     linear_gain: 1.0
     angular_gain: 0.9
     lookahead_distance: 0.36
