@@ -70,12 +70,14 @@ public:
 
         auto message = *source;
         message.child_frame_id = "base_footprint";
+        sanitize_stamp(message.header);
 
         // Convert the MCU frame into the ROS frame and apply the calibrated scale.
         const double lin = odom_linear_scale_ * odom_axis_sign_;
         message.twist.twist.linear.x *= lin;
         message.twist.twist.linear.y *= lin;
-        message.twist.twist.angular.z *= odom_axis_sign_;
+        // 角速度：主控 wz 与 ROS 同向（实测 +wz 使 yaw 增大），不要再翻转
+        // message.twist.twist.angular.z *= odom_axis_sign_;
         message.pose.pose.position.x *= lin;
         message.pose.pose.position.y *= lin;
 
@@ -97,6 +99,7 @@ public:
         if (message.header.frame_id.empty()) {
           message.header.frame_id = "imu_link";
         }
+        sanitize_stamp(message.header);
 
         const bool still =
           (now - last_motion_).seconds() > standstill_sec_;
@@ -148,6 +151,30 @@ private:
   rclcpp::Subscription<nav_msgs::msg::Odometry>::SharedPtr odom_subscription_;
   rclcpp::Subscription<sensor_msgs::msg::Imu>::SharedPtr imu_subscription_;
 
+  // The MCU stamps messages with its own clock. If micro-ROS time sync fails
+  // (typically right after the board reboots on its own) the stamps are the
+  // board's uptime instead of epoch seconds. robot_localization then drops
+  // every sample as stale: /odometry/filtered stops, odom->base_footprint
+  // vanishes, and slam_toolbox discards every scan with "queue is full",
+  // so /map is never published while every node still looks healthy.
+  // Rewrite implausible stamps to now() so a desynced board cannot kill mapping.
+  void sanitize_stamp(std_msgs::msg::Header & header)
+  {
+    const rclcpp::Time now = this->now();
+    const double stamp_sec = rclcpp::Time(header.stamp).seconds();
+    const double skew = std::abs(now.seconds() - stamp_sec);
+    if (stamp_sec < 1.0e9 || skew > 5.0) {
+      header.stamp = now;
+      if (!stamp_warned_) {
+        RCLCPP_WARN(
+          get_logger(),
+          "MCU timestamp unsynced (%.3f s, host %.3f s): stamping with now()",
+          stamp_sec, now.seconds());
+        stamp_warned_ = true;
+      }
+    }
+  }
+
   double standstill_sec_ = 2.0;
   double bias_alpha_ = 0.05;
   double odom_linear_scale_ = 1.0;
@@ -155,6 +182,7 @@ private:
   std::array<double, 3> bias_ = {0.0, 0.0, 0.0};
   bool have_bias_ = false;
   bool have_odom_ = false;
+  bool stamp_warned_ = false;
   int bias_updates_ = 0;
   rclcpp::Time last_motion_{0, 0, RCL_ROS_TIME};
   rclcpp::Time last_odom_{0, 0, RCL_ROS_TIME};
