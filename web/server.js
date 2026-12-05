@@ -231,7 +231,8 @@ app.get('/api/camera/streams', async (req, res) => {
 });
 
 
-// 摄像头识别：抓一帧（主机 8081 或给定 URL）转发给 109 的 YOLO26 服务
+// 摄像头识别：抓一帧（主机 8081 或给定 URL）转发给本地 YOLO 服务
+// MJPEG 是无限流，不能等 arrayBuffer() 结束 —— 必须边读边找第一帧的 FFD8..FFD9
 async function grabJpegFrame(url) {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 5000);
@@ -239,14 +240,26 @@ async function grabJpegFrame(url) {
         const response = await fetch(url, { signal: controller.signal });
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
         const contentType = response.headers.get('content-type') || '';
-        const buffer = Buffer.from(await response.arrayBuffer());
-        if (contentType.includes('multipart')) {
-            const start = buffer.indexOf(Buffer.from([0xff, 0xd8]));
-            const end = buffer.indexOf(Buffer.from([0xff, 0xd9]), start + 2);
-            if (start < 0 || end < 0) throw new Error('没有取到 JPEG 帧');
-            return buffer.subarray(start, end + 2);
+        if (!contentType.includes('multipart')) {
+            return Buffer.from(await response.arrayBuffer());
         }
-        return buffer;
+        const reader = response.body.getReader();
+        let buf = Buffer.alloc(0);
+        while (true) {
+            const { value, done } = await reader.read();
+            if (done) break;
+            buf = Buffer.concat([buf, Buffer.from(value)]);
+            const start = buf.indexOf(Buffer.from([0xff, 0xd8]));
+            if (start >= 0) {
+                const end = buf.indexOf(Buffer.from([0xff, 0xd9]), start + 2);
+                if (end >= 0) {
+                    try { controller.abort(); } catch (_) { /* ignore */ }
+                    return buf.subarray(start, end + 2);
+                }
+            }
+            if (buf.length > 8 * 1024 * 1024) break;
+        }
+        throw new Error('没有取到 JPEG 帧');
     } finally {
         clearTimeout(timer);
     }
@@ -264,7 +277,9 @@ app.post('/api/camera/recognize', express.raw({ type: () => true, limit: '10mb' 
             image = await grabJpegFrame(url);
         }
         const started = Date.now();
-        const response = await fetch('http://192.168.0.109:8090/detect', {
+        const camCfg = loadConfig().camera || {};
+        const detectUrl = camCfg.detect_url || 'http://127.0.0.1:8090/detect';
+        const response = await fetch(detectUrl, {
             method: 'POST',
             headers: { 'Content-Type': 'image/jpeg' },
             body: image

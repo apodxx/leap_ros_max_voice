@@ -133,4 +133,18 @@ else
   echo "camera /dev/video0 not present; skip camera"
 fi
 
+# 8) 本地 YOLO 检测服务 (127.0.0.1:8090)，给网页「识别」按钮用
+if [ -f "$HOME_DIR/models/yolo11n.pt" ]; then
+  if ! pgrep -f '[y]olo_detect_server.py' >/dev/null 2>&1; then
+    echo "starting yolo detect server"
+    setsid nohup python3 "$HOME_DIR/ros2_web/yolo_detect_server.py" \
+      > "$LOG_DIR/yolo_detect.log" 2>&1 < /dev/null &
+    sleep 4
+  else
+    echo "yolo detect server already running"
+  fi
+else
+  echo "yolo model missing; skip detect server"
+fi
+
 echo "start command issued"

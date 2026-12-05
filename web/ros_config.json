@@ -33,7 +33,8 @@
     "stream_port": 8081,
     "mediamtx_api_url": "http://127.0.0.1:9997",
     "webrtc_port": 8889,
-    "preferred_webrtc_path": "cam0"
+    "preferred_webrtc_path": "cam0",
+    "detect_url": "http://127.0.0.1:8090/detect"
   },
   "services": {
     "set_arm_pose": "/set_arm_pose"
