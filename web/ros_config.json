@@ -1,21 +1,6 @@
 {
   "tasks": {
-    "startup": [
-      {
-        "id": "foxglove",
-        "description": "Foxglove 数据桥接 (低负载模式)",
-        "command": "ros2",
-        "args": [
-          "run",
-          "foxglove_bridge",
-          "foxglove_bridge",
-          "--ros-args",
-          "--params-file",
-          "/home/nvidia/ros2_web/foxglove_bridge.params.yaml"
-        ],
-        "delay": 0
-      }
-    ],
+    "startup": [],
     "mapping": [
       {
         "id": "mapSlamToolbox",

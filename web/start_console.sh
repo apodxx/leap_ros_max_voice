@@ -27,10 +27,10 @@ fi
 # 2. Load ROS and source-built workspaces in dependency order.
 echo "正在加载 ROS、底盘、摄像头和 micro-ROS 工作空间..."
 for ros_setup_file in \
-    /opt/ros/jazzy/setup.bash \
-    /root/chuyun_ws/install/local_setup.bash \
-    /root/ros2_ws/install/local_setup.bash \
-    /root/micro_ros_ws/install/local_setup.bash; do
+    /opt/ros/humble/setup.bash \
+    /home/nvidia/chuyun_ws/install/local_setup.bash \
+    /home/nvidia/ros2_ws/install/local_setup.bash \
+    /home/nvidia/micro_ros_ws/install/local_setup.bash; do
     if [ ! -f "$ros_setup_file" ]; then
         echo "错误: 缺少工作空间安装环境 $ros_setup_file" >&2
         exit 1
@@ -49,7 +49,7 @@ if ! command -v ros2 &> /dev/null; then
 fi
 
 if ! ros2 pkg list | grep "foxglove_bridge" > /dev/null 2>&1; then
-    echo "警告: 未检测到 foxglove_bridge。可以运行: sudo apt install -y ros-jazzy-foxglove-bridge"
+    echo "警告: 未检测到 foxglove_bridge。可以运行: sudo apt install -y ros-humble-foxglove-bridge"
 else
     echo "OK: Foxglove Bridge 已准备就绪。"
 fi
@@ -95,8 +95,7 @@ if [ -f "server.js" ]; then
         sleep 1
     done
     if [ "$startup_triggered" != true ]; then
-        echo "Error: backend did not become ready within 30 seconds." >&2
-        exit 1
+        echo "警告: 后端启动任务探测未成功，继续启动前端。" >&2
     fi
     
     # 处理退出信号，确保先停止 ROS 任务再关闭后端

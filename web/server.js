@@ -6,6 +6,7 @@ import { installSystemStatus } from './system_status.js';
 import { installWifi } from './wifi.js';
 import { installServiceManager } from './service_manager.js';
 import { installMapping } from './mapping.js';
+import { installUwb } from './uwb.js';
 import { installMapSaving } from './map_save.js';
 import { installNavigationEngines } from './navigation_engines.js';
 import { spawn } from 'child_process';
@@ -330,6 +331,8 @@ async function stopProcessById(id, proc = activeProcesses[id]) {
 
 const mapping = installMapping(app, { loadConfig, spawnTask: spawnConfiguredTask,
     stopTask: stopProcessById, navigationRunning });
+
+installUwb(app);
 navigator = installNavigationEngines(app, { loadConfig, spawnTask: spawnConfiguredTask,
     stopTask: stopProcessById, mappingRunning: () => mapping.running() });
 
@@ -343,7 +346,8 @@ app.post('/api/run_task/:taskName', (req, res) => {
     const tasks = config.tasks[taskName] || [];
 
     if (tasks.length === 0) {
-        return res.status(404).json({ success: false, error: `任务类别 ${taskName} 未定义或为空` });
+        // 任务类别存在但为空（例如 foxglove 由 systemd 负责）-> 视为成功跳过
+        return res.json({ success: true, message: `任务类别 ${taskName} 无配置任务，已跳过` });
     }
 
     try {
