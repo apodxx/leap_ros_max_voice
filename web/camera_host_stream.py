@@ -10,6 +10,7 @@
     python3 camera_host_stream.py --port 8081
 """
 import argparse
+import os
 import threading
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -105,6 +106,19 @@ def main():
     rclpy.init()
     node = Grabber(args.topic)
     threading.Thread(target=rclpy.spin, args=(node,), daemon=True).start()
+
+    def watchdog():
+        """USB 掉帧 / 相机节点重启后，画面会永久冻结但进程还活着。
+        超过 8 秒没有新帧就退出，交给外层看门狗重启。"""
+        while True:
+            time.sleep(2.0)
+            with LOCK:
+                stamp = LATEST["stamp"]
+            if stamp and (time.time() - stamp) > 8.0:
+                print("camera stream stalled for >8s, exiting for restart", flush=True)
+                os._exit(1)
+
+    threading.Thread(target=watchdog, daemon=True).start()
 
     srv = ThreadingHTTPServer(("0.0.0.0", args.port), Handler)
     print("camera host stream on 0.0.0.0:%d (topic %s)" % (args.port, args.topic), flush=True)

@@ -46,7 +46,7 @@ def generate_launch_description():
     package='tf2_ros',
     executable='static_transform_publisher',
     name='base_link_to_base_laser_stl27l',
-    arguments=['--x','0','--y','0','--z','0.18',
+    arguments=['--x','0','--y','0','--z','0.225',
                 '--yaw','-1.6057','--pitch','0','--roll','0',
                 '--frame-id','base_link','--child-frame-id','base_laser']
   )

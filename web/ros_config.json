@@ -30,7 +30,7 @@
   "maps_dir": "/home/nvidia/chuyun_ws/src/chuyun_navigation2/maps",
   "camera": {
     "stream_url": "/stream",
-    "stream_port": 8080,
+    "stream_port": 8081,
     "mediamtx_api_url": "http://127.0.0.1:9997",
     "webrtc_port": 8889,
     "preferred_webrtc_path": "cam0"
