@@ -36,3 +36,6 @@ sdkconfig.old
 # Python
 __pycache__/
 *.pyc
+
+# UWB 标签固件：镜像要跟源码一起归档，方便直接烧录
+!uwb_tag_baseline50/*.hex
