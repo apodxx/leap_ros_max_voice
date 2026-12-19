@@ -18,7 +18,7 @@
     </header>
 
     <!-- 主体三栏布局 -->
-    <main class="console-body">
+    <main class="console-body" :style="consoleBodyStyle">
       <!-- 左栏: 键盘控制 -->
       <section class="left-panel">
         <CameraView
@@ -38,6 +38,15 @@
           @velocity-change="onJoystickVelocity"
         />
       </section>
+
+      <div
+        class="panel-resizer panel-resizer-left"
+        role="separator"
+        aria-orientation="vertical"
+        title="拖动调整左栏宽度（双击恢复默认）"
+        @mousedown.prevent="startPanelResize('left', $event)"
+        @dblclick="resetPanelWidth('left')"
+      ></div>
 
       <!-- 中栏: 地图 -->
       <section class="center-panel">
@@ -65,6 +74,15 @@
           @initial-pose-set="onInitialPoseSet"
         />
       </section>
+
+      <div
+        class="panel-resizer panel-resizer-right"
+        role="separator"
+        aria-orientation="vertical"
+        title="拖动调整右栏宽度（双击恢复默认）"
+        @mousedown.prevent="startPanelResize('right', $event)"
+        @dblclick="resetPanelWidth('right')"
+      ></div>
 
       <!-- 右栏: 连接 + 话题 -->
       <section class="right-panel">
@@ -195,6 +213,80 @@ const foxglove = useFoxglove()
 const slamMapRef = ref(null)
 const API_BASE = `http://${window.location.hostname}:3000/api`
 const DEFAULT_WS_URL = `ws://${window.location.hostname}:8765`
+
+// ---------- 可拖拽分栏：左右栏宽度（拖分隔条改，存 localStorage） ----------
+const LEFT_MIN = 280
+const LEFT_MAX = 900
+const RIGHT_MIN = 220
+const RIGHT_MAX = 560
+const LS_LEFT = 'console.leftWidth'
+const LS_RIGHT = 'console.rightWidth'
+const savedNum = (key) => {
+  const v = Number(localStorage.getItem(key))
+  return Number.isFinite(v) && v > 0 ? v : null
+}
+const panelWidths = ref({ left: savedNum(LS_LEFT), right: savedNum(LS_RIGHT) })
+const consoleBodyStyle = computed(() => {
+  const style = {}
+  if (panelWidths.value.left) style['--left-w'] = `${panelWidths.value.left}px`
+  if (panelWidths.value.right) style['--right-w'] = `${panelWidths.value.right}px`
+  return style
+})
+let panelResize = null
+
+function startPanelResize(side, event) {
+  const body = event.currentTarget.parentElement
+  if (!body) return
+  const left = body.querySelector(':scope > .left-panel')
+  const right = body.querySelector(':scope > .right-panel')
+  if (!left || !right) return
+  panelResize = {
+    side,
+    startX: event.clientX,
+    startLeft: left.getBoundingClientRect().width,
+    startRight: right.getBoundingClientRect().width,
+    bodyWidth: body.getBoundingClientRect().width,
+  }
+  document.body.classList.add('panel-resizing')
+  window.addEventListener('mousemove', onPanelResizeMove)
+  window.addEventListener('mouseup', stopPanelResize)
+}
+
+function onPanelResizeMove(event) {
+  if (!panelResize) return
+  const dx = event.clientX - panelResize.startX
+  if (panelResize.side === 'left') {
+    const max = Math.min(LEFT_MAX, Math.round(panelResize.bodyWidth * 0.62))
+    const w = Math.max(LEFT_MIN, Math.min(max, Math.round(panelResize.startLeft + dx)))
+    panelWidths.value = { ...panelWidths.value, left: w }
+  } else {
+    const max = Math.min(RIGHT_MAX, Math.round(panelResize.bodyWidth * 0.45))
+    const w = Math.max(RIGHT_MIN, Math.min(max, Math.round(panelResize.startRight - dx)))
+    panelWidths.value = { ...panelWidths.value, right: w }
+  }
+}
+
+function stopPanelResize() {
+  if (panelResize) {
+    if (panelWidths.value.left) localStorage.setItem(LS_LEFT, String(panelWidths.value.left))
+    if (panelWidths.value.right) localStorage.setItem(LS_RIGHT, String(panelWidths.value.right))
+  }
+  panelResize = null
+  document.body.classList.remove('panel-resizing')
+  window.removeEventListener('mousemove', onPanelResizeMove)
+  window.removeEventListener('mouseup', stopPanelResize)
+}
+
+function resetPanelWidth(side) {
+  panelWidths.value = { ...panelWidths.value, [side]: null }
+  localStorage.removeItem(side === 'left' ? LS_LEFT : LS_RIGHT)
+}
+
+onUnmounted(() => {
+  window.removeEventListener('mousemove', onPanelResizeMove)
+  window.removeEventListener('mouseup', stopPanelResize)
+  document.body.classList.remove('panel-resizing')
+})
 let connectRetryTimer = null
 
 const TOPIC_DEFAULTS = {

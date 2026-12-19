@@ -111,12 +111,44 @@ body::before {
 }
 
 .console-body {
+    --left-w: clamp(420px, 26vw, 620px);
+    --right-w: 280px;
     display: grid;
-    grid-template-columns: clamp(420px, 26vw, 620px) minmax(0, 1fr) 280px;
-    gap: 16px;
+    grid-template-columns: var(--left-w) 10px minmax(0, 1fr) 10px var(--right-w);
+    column-gap: 4px;
+    row-gap: 16px;
     padding: 16px;
     overflow: hidden;
     min-height: 0;
+}
+
+/* 可拖拽的分栏分隔条：拖动改栏宽，双击恢复默认 */
+.panel-resizer {
+    position: relative;
+    align-self: stretch;
+    cursor: col-resize;
+    touch-action: none;
+}
+.panel-resizer::before {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 4px;
+    height: 64px;
+    transform: translate(-50%, -50%);
+    border-radius: 999px;
+    background: #cbd5e1;
+    transition: background 0.15s ease, height 0.15s ease;
+}
+.panel-resizer:hover::before,
+.panel-resizing .panel-resizer::before {
+    height: 160px;
+    background: var(--accent-primary, #2563eb);
+}
+body.panel-resizing {
+    cursor: col-resize;
+    user-select: none;
 }
 
 /* ---- 卡片基础样式 ---- */
@@ -914,12 +946,15 @@ input:checked+.slider:before {
 /* ---- 响应式优化 (Mobile) ---- */
 @media (max-width: 1024px) {
     .console-body {
-        grid-template-columns: clamp(300px, 32vw, 420px) minmax(0, 1fr) 200px;
-        gap: 12px;
+        --left-w: clamp(300px, 32vw, 420px);
+        --right-w: 200px;
+        row-gap: 12px;
     }
 }
 
 @media (max-width: 800px) {
+    .panel-resizer { display: none; }
+
     .console-header {
         padding: 10px 16px;
         height: 50px;
@@ -1000,7 +1035,7 @@ input:checked+.slider:before {
     .console-body {
         display: grid !important;
         /* 强制覆盖竖屏的单列堆叠 */
-        grid-template-columns: 200px 1fr 220px !important;
+        grid-template-columns: 200px 10px minmax(0, 1fr) 10px 220px !important;
         grid-template-rows: 1fr !important;
         padding: 8px !important;
         gap: 8px !important;
