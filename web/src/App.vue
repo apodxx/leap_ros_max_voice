@@ -21,6 +21,12 @@
     <main class="console-body">
       <!-- 左栏: 键盘控制 -->
       <section class="left-panel">
+        <CameraView
+          :default-url="cameraStreamUrl"
+          :discovery-url="`${API_BASE}/camera/streams`"
+          :recognize-url="`${API_BASE}/camera/recognize`"
+        />
+
         <KeyboardControl
           :max-linear-speed="maxLinearVelocity"
           :max-angular-speed="maxAngularVelocity"
@@ -30,12 +36,6 @@
         <JoystickControl
           :connected="isConnected"
           @velocity-change="onJoystickVelocity"
-        />
-
-        <CameraView
-          :default-url="cameraStreamUrl"
-          :discovery-url="`${API_BASE}/camera/streams`"
-          :recognize-url="`${API_BASE}/camera/recognize`"
         />
       </section>
 
@@ -96,6 +96,8 @@
           @mapReset="onMapReset"
           @dialogOpened="stopKeyboardControl"
         />
+
+        <UwbFollow />
 
         <NavigationControl
           @dialog-opened="stopKeyboardControl"
@@ -183,6 +185,7 @@ import CameraView from './components/CameraView.vue'
 import ArmControl from './components/ArmControl.vue'
 import ModelSettings from './components/ModelSettings.vue'
 import VoiceSettings from './components/VoiceSettings.vue'
+import UwbFollow from './components/UwbFollow.vue'
 import ServiceManager from './components/ServiceManager.vue'
 import BatteryStatus from './components/BatteryStatus.vue'
 import SystemResources from './components/SystemResources.vue'

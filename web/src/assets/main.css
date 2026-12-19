@@ -112,7 +112,7 @@ body::before {
 
 .console-body {
     display: grid;
-    grid-template-columns: 360px minmax(0, 1fr) 280px;
+    grid-template-columns: clamp(420px, 26vw, 620px) minmax(0, 1fr) 280px;
     gap: 16px;
     padding: 16px;
     overflow: hidden;
@@ -416,7 +416,7 @@ body::before {
     flex: 1;
     min-height: 0;
     width: 100%;
-    aspect-ratio: 16 / 9;
+    aspect-ratio: 4 / 3;
     cursor: zoom-in;
     overflow: hidden;
     background: #0f172a;
@@ -914,7 +914,7 @@ input:checked+.slider:before {
 /* ---- 响应式优化 (Mobile) ---- */
 @media (max-width: 1024px) {
     .console-body {
-        grid-template-columns: 200px 1fr 200px;
+        grid-template-columns: clamp(300px, 32vw, 420px) minmax(0, 1fr) 200px;
         gap: 12px;
     }
 }
