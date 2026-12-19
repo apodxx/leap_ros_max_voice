@@ -30,6 +30,14 @@ else            { ... S ... }
     -c SWD -P firmware\uwb_tag_swayfix\uwb_tag_swayfix.hex -V -Rst
 ```
 
+### 已烧录记录
+
+| 项 | 值 |
+|---|---|
+| 日期 | 2026-12-19 |
+| 目标 | Device ID 0x410（STM32F10xx 中容量 64 KB），3.2 V |
+| 结果 | Verification...OK，Programmed memory Checksum: **0x00182849** |
+
 ## 编译信息
 
 - Keil ARMCC V5.05，target ds_twr_init，0 Error
