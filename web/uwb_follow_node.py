@@ -129,10 +129,18 @@ class UwbFollow(Node):
             tw = -wz
 
         # 低通平滑：字符每秒变几次，指令平滑过渡，避免画 S 弯
-        a = float(self.get_parameter('smooth').value)
-        a = max(0.05, min(1.0, a))
-        self.vx_smooth += a * (tx - self.vx_smooth)
-        self.wz_smooth += a * (tw - self.wz_smooth)
+        # smooth 语义：0=不平滑，1=完全平滑。alpha 才是 EMA 系数（越小越平滑）。
+        # 之前把 smooth 直接当 alpha 用，配成 1 就是完全不滤波 → 近处 L/R 乱翻时左右摇摆。
+        smooth = max(0.0, min(1.0, float(self.get_parameter('smooth').value)))
+        alpha = max(0.05, 1.0 - smooth)
+
+        if self.cmd == 'S':
+            # 距离保护停止：立即归零，不平滑
+            self.vx_smooth = 0.0
+            self.wz_smooth = 0.0
+        else:
+            self.vx_smooth += alpha * (tx - self.vx_smooth)
+            self.wz_smooth += alpha * (tw - self.wz_smooth)
         msg.linear.x = self.vx_smooth
         msg.angular.z = self.wz_smooth
         self.pub.publish(msg)
