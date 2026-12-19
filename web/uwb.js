@@ -172,7 +172,7 @@ export function installUwb(app) {
 
   app.post('/api/uwb/stop', (req, res) => {
     try {
-      spawn('bash', ['-lc', 'pkill -f uwb_follow_uwb.py || true'], { stdio: 'ignore' });
+      spawn('bash', ['-lc', "pkill -f '[u]wb_follow_node.py' || true; pkill -f '[u]wb_follow_uwb.py' || true; pkill -f '[u]wb_follow_v2.py' || true"], { stdio: 'ignore' });
     } catch (err) {
       console.error('停止 UWB 失败:', err.message);
     }
