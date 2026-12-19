@@ -8,7 +8,7 @@
   "publish_rate": 20,
   "enabled": true,
   "smooth": 1,
-  "baseline": 0.32,
+  "baseline": 0.5,
   "r0_offset": 0.1,
   "invert_steer": true,
   "stop_distance": 1.05,

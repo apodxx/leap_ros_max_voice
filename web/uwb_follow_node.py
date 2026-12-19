@@ -36,6 +36,7 @@ class UwbFollow(Node):
         self.declare_parameter('timeout', 0.6)          # 超时停车（秒）
         self.declare_parameter('publish_rate', 20.0)
         self.declare_parameter('enabled', True)
+        self.declare_parameter('smooth', 0.25)   # 0=不平滑 1=完全平滑
 
         self.port_name = self.get_parameter('port').value
         self.timeout = float(self.get_parameter('timeout').value)
@@ -43,6 +44,11 @@ class UwbFollow(Node):
         self.enabled = bool(self.get_parameter('enabled').value)
 
         self.cmd = 'S'
+        self.wz_smooth = 0.0
+        self.last_turn = None
+        self.last_turn_t = 0.0
+        self.flip_guard = 0.35   # ??????? L/R ????????
+        self.vx_smooth = 0.0
         self.last_rx = 0.0
         self.running = True
 
@@ -80,8 +86,17 @@ class UwbFollow(Node):
                 if ch in 'FLRS' and ch != self.cmd:
                     self.get_logger().info(f'收到 {ch}')
                 if ch in 'FLRS':
+                    now_t = time.time()
+                    # ??????? L?R ????????????
+                    if ch in 'LR' and self.last_turn in ('L', 'R') and ch != self.last_turn \
+                            and (now_t - self.last_turn_t) < self.flip_guard:
+                        self.last_turn_t = now_t
+                        continue
+                    if ch in 'LR':
+                        self.last_turn = ch
+                        self.last_turn_t = now_t
                     self.cmd = ch
-                    self.last_rx = time.time()
+                    self.last_rx = now_t
 
     def on_enable(self, msg):
         self.enabled = bool(msg.data)
@@ -102,16 +117,24 @@ class UwbFollow(Node):
         wz = float(self.get_parameter('turn_rate').value)
         arc = float(self.get_parameter('arc_linear').value)
 
+        tx = 0.0
+        tw = 0.0
         if self.cmd == 'F':
-            msg.linear.x = vx
+            tx = vx
         elif self.cmd == 'L':
-            msg.linear.x = arc
-            msg.angular.z = wz          # ROS: +z = 逆时针 = 左
+            tx = arc
+            tw = wz          # ROS: +z = 逆时针 = 左
         elif self.cmd == 'R':
-            msg.linear.x = arc
-            msg.angular.z = -wz
-        else:  # 'S'
-            pass
+            tx = arc
+            tw = -wz
+
+        # 低通平滑：字符每秒变几次，指令平滑过渡，避免画 S 弯
+        a = float(self.get_parameter('smooth').value)
+        a = max(0.05, min(1.0, a))
+        self.vx_smooth += a * (tx - self.vx_smooth)
+        self.wz_smooth += a * (tw - self.wz_smooth)
+        msg.linear.x = self.vx_smooth
+        msg.angular.z = self.wz_smooth
         self.pub.publish(msg)
 
     def stop(self):
